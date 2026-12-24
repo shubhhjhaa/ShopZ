@@ -5,8 +5,9 @@ ConnectDB
 
 const port = config.PORT;
 
+ConnectDB();
+
 app.listen(port,()=>{
     console.log(`Server is running on port ${port}`)
 })
 
-ConnectDB();

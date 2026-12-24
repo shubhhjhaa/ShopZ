@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 import { sendOtpService } from "../services/OtpService.js";
+import { SignUpService } from "../services/SignupService.js";
 import { AppError } from "../utils/AppError.js";
 AppError
 
@@ -24,4 +25,35 @@ export async function SendOtpController(req,res){
     res.status(200).json({
         message:"otp sent successfully"
     })
+}
+
+// Signup controller 
+
+export async function SignUpController(req,res){
+
+    const {email,name,role,otp,password} = req.body;
+
+    if(!email || !password || !otp || !role || !name){
+        throw new AppError(400,"please fill all the deatils")
+    }
+   
+    // otp should be of 4 digits 
+
+     if(otp.length<4){
+        throw new AppError(422,"Otp should be of 4 digits")
+     }
+     
+     if(password.length<8){
+        throw new AppError(422,"Password should be of 8 digits")
+     }
+    
+    // service call 
+    const Signup = await SignUpService({email,otp,name,role,password});
+
+    res.status(200).json({
+        success:true,
+        message:"signup success",
+        data:Signup
+    })
+
 }
