@@ -1,0 +1,12 @@
+import app from "./app.js";
+import config from "./config/config.js";
+import ConnectDB from "./config/db.js";
+ConnectDB
+
+const port = config.PORT;
+
+app.listen(port,()=>{
+    console.log(`Server is running on port ${port}`)
+})
+
+ConnectDB();
