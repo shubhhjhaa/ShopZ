@@ -13,7 +13,8 @@ if(!process.env.MONGO_URI){
 const config = {
     PORT: process.env.PORT,
     MONGO_URI: process.env.MONGO_URI,
-    MAIL_SERVICE_URL: process.env.MAIL_SERVICE_URL
+    MAIL_SERVICE_URL: process.env.MAIL_SERVICE_URL,
+    JWT: process.env.JWT
 }
 
 export default config;

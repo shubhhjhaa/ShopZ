@@ -34,12 +34,12 @@ export async function SignUpController(req,res){
     const {email,name,role,otp,password} = req.body;
 
     if(!email || !password || !otp || !role || !name){
-        throw new AppError(400,"please fill all the deatils")
+        throw new AppError(400,"please fill all the details")
     }
-   
-    // otp should be of 4 digits 
 
-     if(otp.length<4){
+    // otp should be of 4 digits
+
+     if(String(otp).length !== 4){
         throw new AppError(422,"Otp should be of 4 digits")
      }
      
@@ -62,7 +62,7 @@ export async function SignUpController(req,res){
 export async function loginController(req,res){
     const {email,password} = req.body;
     if(!email || !password){
-        throw new AppError(422,"please fill all the deatils")
+        throw new AppError(422,"please fill all the details")
     }
     
     // password validation
