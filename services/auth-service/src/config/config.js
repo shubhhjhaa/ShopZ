@@ -14,7 +14,8 @@ const config = {
     PORT: process.env.PORT,
     MONGO_URI: process.env.MONGO_URI,
     MAIL_SERVICE_URL: process.env.MAIL_SERVICE_URL,
-    JWT: process.env.JWT
+    JWT: process.env.JWT,
+    JWT_REFRESH : process.env.JWT_REFRESH
 }
 
 export default config;
