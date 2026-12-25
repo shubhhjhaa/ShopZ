@@ -1,13 +1,12 @@
-import config from "../config/config.js";
 import User from "../models/user.model.js";
 import OtpModel from "../models/otp.model.js";
 import { AppError } from "../utils/AppError.js";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import { createSessionService } from "./sessionService.js";
 
 
 export async function SignUpService(data){
-    const {email, name, password, role, otp} = data;
+    const {email, name, password, role, otp, userAgent, ip} = data;
   
     // check existing user 
     const RegUser = await User.findOne({email});
@@ -39,14 +38,10 @@ export async function SignUpService(data){
    // otp use ho gaya, ab delete krdo
    await OtpModel.deleteMany({email:email});
 
-   const payload = {
-    id: newUser._id,
-    role: newUser.role
-   }
+   // session bnao, access + refresh token milega
+   const {accessToken,refreshToken} = await createSessionService(newUser,userAgent,ip);
 
-   const token = await jwt.sign(payload,config.JWT,{expiresIn:"15m"});
-
-   return { token, user:{
+   return { accessToken, refreshToken, user:{
       id: newUser._id,
       name: newUser.name,
       email: newUser.email,
@@ -56,8 +51,8 @@ export async function SignUpService(data){
 }
 
 export async function loginService(data){
-    const {email,password} = data;
-    
+    const {email,password,userAgent,ip} = data;
+
     // user search krenge 
     const IsRegUser = await User.findOne({email});
 
@@ -70,16 +65,10 @@ export async function loginService(data){
    if(IsRegUser.password !== hashedPassword){
     throw new AppError(401,"invalid email or password")
    }
-   // access token generate krdo 
-    
-   const payload ={
-    id:IsRegUser._id,
-    role:IsRegUser.role
-   }
+   // session bnao, access + refresh token milega
+   const {accessToken,refreshToken} = await createSessionService(IsRegUser,userAgent,ip);
 
-   const token = await jwt.sign(payload,config.JWT,{expiresIn:"15m"})
-
-  return { token, user:{
+  return { accessToken, refreshToken, user:{
       id: IsRegUser._id,
       name: IsRegUser.name, 
       email: IsRegUser.email, 

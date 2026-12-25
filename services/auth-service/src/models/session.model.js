@@ -8,7 +8,7 @@ const sessionSchema = await mongoose.Schema({
         required:true
     },
     refreshTokenHash:{
-        stype:String,
+        type:String,
         required:true
     },
      userAgent:{ type:String },   // kaunsa browser/device
