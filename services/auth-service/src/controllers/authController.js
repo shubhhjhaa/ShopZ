@@ -1,6 +1,6 @@
 import User from "../models/user.model.js";
 import { sendOtpService } from "../services/OtpService.js";
-import { SignUpService } from "../services/SignupService.js";
+import { loginService, SignUpService } from "../services/SignupService.js";
 import { AppError } from "../utils/AppError.js";
 AppError
 
@@ -57,3 +57,28 @@ export async function SignUpController(req,res){
     })
 
 }
+
+// login controller 
+export async function loginController(req,res){
+    const {email,password} = req.body;
+    if(!email || !password){
+        throw new AppError(422,"please fill all the deatils")
+    }
+    
+    // password validation
+    if(password.length<8){
+    throw new AppError(422,"Password should be of 8 digits")
+    }
+
+    // service ko call krdo
+
+   const Login = await loginService({email,password});
+
+   res.status(200).json({
+    success:true,
+    message:"login successfully",
+    data:Login
+   })
+
+}
+

@@ -40,3 +40,30 @@ export async function SignUpService(data){
    return newUser
 
 }
+
+export async function loginService(data){
+    const {email,password} = data;
+    
+    // user search krenge 
+    const IsRegUser = await User.findOne({email});
+
+    if(!IsRegUser){
+        throw new AppError(404,"user does not exist")
+    }
+    // password hash
+    const hashedPassword = crypto.createHash("sha256").update(password).digest("hex");
+   // password match krlo
+   if(IsRegUser.password !== hashedPassword){
+    throw new AppError(422,"password didn't match")
+   }
+   // access token generate krdo 
+    
+   const payload ={
+    id:IsRegUser._id
+   }
+
+   const token = await jwt.sign(payload,config.JWT,{expiresIn:"15m"})
+
+   return IsRegUser;
+
+}
