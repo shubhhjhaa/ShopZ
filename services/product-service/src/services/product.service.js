@@ -50,28 +50,49 @@ export async function deleteProductService(data){
 
 }
 
-export async function getAllProductsService(data){
-   const {page,limit } = data;
-    const skip = (page-1)*limit;
-    // sbse phele data fetch krega 
-    const products = await productModel.find({
-        isActive:true
-    })
-    .sort({_id:-1})
-    .skip(skip)
-    .limit(limit)
+export async function getAllProductsService(data) {
 
-    const totalProducts = await productModel.countDocuments({
-        isActive:true
-    })
+    const { page, limit, category, search } = data;
 
-    const totalPages = Math.ceil(totalProducts/limit);
+    const skip = (page - 1) * limit;
+
+    const filter = {
+        isActive: true
+    };
+
+    // Category filtering
+    if (typeof category === "string" && category.trim()) {
+        filter.category = category.trim();
+    }
+
+    // Product search
+    if (typeof search === "string" && search.trim()) {
+
+        const safeSearch = search.trim()
+            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        filter.name = {
+            $regex: safeSearch,
+            $options: "i"
+        };
+    }
+
+    // Fetch products
+    const products = await productModel.find(filter)
+        .sort({ _id: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    // Count products
+    const totalProducts = await productModel.countDocuments(filter);
+
+    const totalPages = Math.ceil(totalProducts / limit);
 
     return {
         products,
         totalProducts,
         totalPages,
-        currentPage:page,
+        currentPage: page,
         limit
-    }
+    };
 }
