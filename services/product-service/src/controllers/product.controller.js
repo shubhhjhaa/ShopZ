@@ -67,7 +67,7 @@ export async function deleteProductController(req,res){
    const product = deleteProductService(id,sellerID);
    return res.status(200).json({
     success:true,
-    mesage:"product deleted successfully"
+    message:"product deleted successfully"
    })
 
 
