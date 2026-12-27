@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { productModel } from "../models/product.model.js";
-import { CreateProductService, getAllProductsService, getProductByID } from "../services/product.service.js";
+import { CreateProductService, deleteProductService, getAllProductsService, getProductByID, paginationService, updateProductService } from "../services/product.service.js";
 import { AppError } from "../utils/AppError.js";
 
 export async function CreateProductController(req,res){
@@ -26,16 +26,7 @@ export async function CreateProductController(req,res){
 
 }
 
-export async function getAllProductsController(req,res){
- // service call 
-  const AllProducts = await getAllProductsService();
-  return res.status(200).json({
-    success:true,
-    message:"products fetched successfully",
-    data:AllProducts
-  });
 
-}
 
 export async function getProductById(req,res){
   const {id} = req.params;
@@ -50,4 +41,59 @@ export async function getProductById(req,res){
     success:true,
     data:product
    })
+}
+
+
+export async function updateProductController(req,res){
+    const {id} = req.params;
+    const {sellerID} = req.user.id;
+
+    // service call hogi
+    const product = await updateProductService(id,sellerID,req.body);
+
+    return res.status(200).json({
+      success:true,
+      message:"data upadated successfully",
+      data:product
+    })
+
+}
+
+export async function deleteProductController(req,res){
+  const {id} = req.params;
+  const {sellerID} = req.user.id;
+  // service call kro 
+    
+   const product = deleteProductService(id,sellerID);
+   return res.status(200).json({
+    success:true,
+    mesage:"product deleted successfully"
+   })
+
+
+}
+
+// pagination 
+
+export async function getAllProductsController(req,res){
+  const page = Number(req.query.page ??1);
+  const limit = Number (req.query.limit ?? 10);
+
+  // validation 
+
+  if(!Number.isInteger(page) || page<1 || !Number.isInteger(limit) || limit<1 || limit>100){
+    throw new AppError(400,"Invalid page number");
+
+  }
+
+  // service call
+  const products = await paginationService(page,limit);
+
+  return res.status(200).json({
+    success:true,
+    message:"products fetched successfully",
+    data:products
+  })
+  
+
 }
