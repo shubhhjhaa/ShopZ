@@ -1,21 +1,42 @@
 import axios from "axios";
 import { config } from "../config/config.js";
 import { AppError } from "../utils/AppError.js";
+import { cartModel } from "../models/cart.model.js";
 
 export async function AddToCartService(data){
    const {productID,userID,quantity} = data;
-   // product service ko call kro 
+   // product service ko call kro
 
-   const response = await axios.get(`https://localhost/3006/products/${productID}`,{timeout:5000});
+   const response = await axios.get(`${config.PRODUCT_SERVICE_URL}/api/v1/product/products/${productID}`,{timeout:5000});
 
    const product = response.data.data; // product service k res mein data k andar data h
-    if(product.quantity<quantity){
+
+   // user ki cart nikalo
+   let cart = await cartModel.findOne({user:userID});
+   if(!cart){
+      cart = new cartModel({user:userID, items:[]});
+   }
+
+   // product phele se cart mein h toh quantity badhao, nhi toh naya item daalo
+   const item = cart.items.find((i) => i.productID.toString() === productID);
+   const totalQuantity = item ? item.quantity + quantity : quantity;
+
+    if(product.quantity<totalQuantity){
         throw new AppError(400,"Insufficient stock")
     }
+
+   if(item){
+      item.quantity = totalQuantity;
+   }else{
+      cart.items.push({productID,quantity});
+   }
+
+   await cart.save();
+   return cart;
 }
 export async function getCartService(userID) {
 
-    const cart = await cartModel.findOne({ userID });
+    const cart = await cartModel.findOne({ user:userID });
 
     if (!cart) {
         return {
@@ -31,7 +52,7 @@ export async function getCartService(userID) {
 
         // Product Service se details lo
         const response = await axios.get(
-            `${config.PRODUCT_SERVICE_URL}/products/${item.productID}`,
+            `${config.PRODUCT_SERVICE_URL}/api/v1/product/products/${item.productID}`,
             { timeout: 5000 }
         );
 

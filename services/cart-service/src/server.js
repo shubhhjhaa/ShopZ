@@ -1,6 +1,6 @@
-import app from "./app";
-import { config } from "./config/config";
-import { ConnectDB } from "./config/db";
+import app from "./app.js";
+import { config } from "./config/config.js";
+import { ConnectDB } from "./config/db.js";
 
 const port = config.PORT;
 

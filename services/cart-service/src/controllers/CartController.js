@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import { AppError } from "../../../product-service/src/utils/AppError";
-import { AddToCartService } from "../../../product-service/src/services/CartService";
+import { AppError } from "../utils/AppError.js";
+import { AddToCartService, getCartService } from "../services/CartService.js";
 
 export async function AddToCartController(req,res){
        const {productID, quantity} = req.body;
